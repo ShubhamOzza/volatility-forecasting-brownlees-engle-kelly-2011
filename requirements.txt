@@ -1,0 +1,14 @@
+# Pinned to the exact versions this script was tested against for reproducibility.
+numpy==2.4.2
+pandas==2.2.3
+scipy==1.17.0
+matplotlib==3.10.8
+
+# Optional but recommended: preferred GARCH estimation backend.
+# If omitted, the script automatically uses its internal, documented
+# maximum-likelihood fallback (validated against arch; see the Validation
+# section of Word_Document_Content.md).
+arch>=6.0
+
+# Optional: only needed for --mode yfinance
+yfinance>=0.2.40

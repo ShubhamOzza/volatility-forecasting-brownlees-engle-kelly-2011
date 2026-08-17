@@ -1,0 +1,4 @@
+Regime,Days,Max |return| (%),Peak vol EWMA(0.94),99% VaR breaches EWMA(0.94),Peak vol HistVol(250d),99% VaR breaches HistVol(250d),Peak vol HistVol(21d),99% VaR breaches HistVol(21d),"Peak vol GARCH(1,1)-N","99% VaR breaches GARCH(1,1)-N","Peak vol GARCH(1,1)-t","99% VaR breaches GARCH(1,1)-t","Peak vol GJR-GARCH(1,1,1)-N","99% VaR breaches GJR-GARCH(1,1,1)-N"
+2018 spike (Volmageddon-style),86,4.98,2.34,1,1.92,1,2.28,0,2.31,2,2.28,1,2.31,2
+2020 spike (COVID-style),120,10.98,4.75,5,2.71,7,5.18,7,5.16,5,4.98,5,5.0,5
+2024-style spike,89,5.94,2.77,2,1.82,5,2.8,2,3.03,2,2.96,1,3.08,2

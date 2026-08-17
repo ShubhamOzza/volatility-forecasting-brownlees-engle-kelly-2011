@@ -1,0 +1,17 @@
+Statistic,Value
+Observations,3914.0
+Mean (%),-0.03122341530927373
+Std. dev. (%),1.8657517142143525
+Annualized vol (%),29.617890264021785
+Skewness,0.13516226893720418
+Excess kurtosis,7.217847342036972
+Minimum (%),-15.622783301704247
+Maximum (%),13.838837743483547
+Jarque-Bera stat,8508.122017189928
+Jarque-Bera p-value,0.0
+Ljung-Box(10) on returns,17.02649971559755
+  p-value,0.07377966141330705
+Ljung-Box(10) on squared returns,1289.6826037004787
+  p-value,0.0
+ARCH-LM(10) stat,510.40681990227984
+ARCH-LM(10) p-value,0.0
