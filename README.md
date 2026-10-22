@@ -1,86 +1,54 @@
-# Project I-6: Volatility Forecasting with the GARCH Family and VaR Backtesting
+# Volatility forecasting through calm and storm: replicating Brownlees, Engle & Kelly (2011)
 
-A complete, reproducible risk econometrics pipeline: stylized facts, four volatility models, expanding-window out-of-sample forecasts with quarterly refits, QLIKE/MSE evaluation with Diebold-Mariano and Mincer-Zarnowitz tests, residual diagnostics, Kupiec and Christoffersen VaR backtests, and regime case studies for 2018, 2020, and 2024-style volatility spikes.
+A replication of Christian Brownlees, Robert Engle and Bryan Kelly, *A Practical Guide to Volatility Forecasting through Calm and Storm* (Journal of Risk, 2011). It covers five GARCH-family models, weekly re-estimation, QL-loss scoring at five horizons, and the fall-2008 crisis tests. An extension then runs the same strategy from 2009 to September 2026.
 
-## Quick start
+Everything is in one notebook: [`BEK_2011_Replication.ipynb`](BEK_2011_Replication.ipynb).
+
+## What was replicated
+
+Forecasts are scored from January 2001 to December 2008, with estimation data from January 1990.
+
+| Paper | Result here |
+|---|---|
+| Table 2: QL loss, 5 models × 5 horizons (S&P 500, squared-return proxy) | mean absolute gap 0.007; same one-day ranking (TARCH, APARCH, EGARCH, NGARCH, GARCH) |
+| Table 3: TARCH, fall 2008 | 1.41 / 1.54 / 1.84 / 2.23 / 2.83 vs 1.46 / 1.56 / 1.99 / 2.31 / 2.88 |
+| Table 5: in-sample losses 1926–2008 (paper to one decimal) | most cells round to the paper's; crisis one-month 3.5 vs 4.1 |
+| Table 6: historical probability of fall 2008 losses | 52 / 38 / 11 / 4.0 / 1.4% vs 54.5 / 38.2 / 12.3 / 3.6 / 1.3% |
+| Table 6: simulated probability (5,000 simulations) | 58 / 40 / 9.8 / 2.6 / 1.3% vs 53.8 / 35.4 / 11.4 / 3.9 / 2.0% |
+| Section 3.5: implied volatility forecasts | 1.07% / 2.17% for both models vs the paper's 1.05% / 2.22% (GARCH) and 1.07% / 2.17% (TARCH) |
+
+**What doesn't match: Table 4's loss levels for the sector and country ETF panels.** Mine are about 1.25 against the paper's 2.2. That's because 1.27 is the expected loss of a *perfect* forecast with normal returns, and my ETF losses sit right at that floor. The notebook shows this, along with the alternatives I tested: forecasts shifted by a day, unadjusted prices, other handling of zero-return days, and open-to-close returns. None comes close to the paper's figures. The shape of the table does reproduce: losses grow with the horizon, and fall 2008 is far worse at one month than at one day.
+
+Two smaller points:
+- **The paper's 4.3–7.7% figure doesn't follow from its own losses.** It's the error reduction from GARCH to TARCH in Section 3.5; its own losses of 0.247 and 0.243 give 0.6–1.1%.
+- **The paper doesn't say how its crisis window counts multi-step forecasts.** Counting a forecast when both its origin and its target fall in the window fits Table 3. The notebook shows both readings.
+
+![TARCH forecasts](figures/tarch_forecasts.png)
+
+## Beyond the paper
+
+From January 2009 to September 2026 the paper's ranking still holds. At one day the asymmetric models beat GARCH (TARCH 1.573, NGARCH 1.562, GARCH 1.620), and by one month they're level. The Covid crash repeats 2008 more sharply: one-day losses stay near normal, while three-week to one-month losses jump to 9–13.
+
+## Data
+
+| Series | Source |
+|---|---|
+| S&P 500 total return and price indices | Yahoo Finance (^SP500TR, ^GSPC) |
+| Ten US-dollar exchange rates | FRED (H.10) |
+| Nine sector SPDRs and 14 iShares country ETFs, dividend-adjusted | Yahoo Finance |
+| CRSP value-weighted market, daily from 1926 | Kenneth French's data library |
+
+The paper also uses realized volatility built from TAQ intraday quotes. TAQ isn't free, so the "rv" columns aren't replicated. The price files and the cached forecasts are in `data/`; delete the `sp500_*`, `panel_*` and `table6_*` files to recompute everything (about 30 minutes).
+
+## Running it
 
 ```bash
 pip install -r requirements.txt
-
-# Offline demonstration on a labeled synthetic series (no internet needed):
-python GARCH_Volatility_Forecasting_VaR_Backtesting.py --mode synthetic
-
-# Real data, S&P 500 (default) or NIFTY 50:
-python GARCH_Volatility_Forecasting_VaR_Backtesting.py --mode yfinance --ticker ^GSPC
-python GARCH_Volatility_Forecasting_VaR_Backtesting.py --mode yfinance --ticker ^NSEI
-
-# Your own data:
-python GARCH_Volatility_Forecasting_VaR_Backtesting.py --mode csv --csv my_data.csv
+jupyter notebook BEK_2011_Replication.ipynb
 ```
 
-The synthetic demo finishes in well under a minute with the `arch` package installed. Without `arch`, a documented internal maximum-likelihood estimator is used automatically (identical methodology, a few minutes of runtime, estimates validated to match `arch` within 0.05% on log-likelihood). Add `--force-fallback` to exercise the internal estimator explicitly.
+## References
 
-## File map
-
-| File | Purpose |
-|---|---|
-| `GARCH_Volatility_Forecasting_VaR_Backtesting.py` | The entire pipeline: data loading, models, forecasting, evaluation, VaR backtests, plots, CSV exports |
-| `Word_Document_Content.md` | Full academic report content (title, abstract, methodology, interpretation, validation, limitations, conclusion) |
-| `LinkedIn_Project_Portfolio_Entry.md` | Portfolio entry: title, description, skills, media recommendations |
-| `Plain_English_Project_Notes.md` | Plain-language explanation plus interview-ready summary |
-| `README.md` | This file |
-| `requirements.txt` | Python dependencies |
-| `outputs/` | All generated artifacts (created on first run) |
-
-### Files written to `outputs/` by a run
-
-| Artifact | Content |
-|---|---|
-| `stylized_facts.csv` / `01_stylized_facts.png` | Summary statistics, normality and ARCH tests, ACF panels |
-| `residual_diagnostics.csv` | Ljung-Box and ARCH-LM tests on standardized residuals of each model |
-| `parameter_significance.csv` | Full-sample parameter estimates with Wald p-values, including the GJR-GARCH leverage (gamma) significance test |
-| `refit_parameter_history.csv` | Estimated parameters at every quarterly refit, with constraint checks |
-| `daily_forecasts.csv` | Realized returns and every model's one-day-ahead variance forecast |
-| `loss_table.csv` | QLIKE (primary) and MSE (secondary) per model |
-| `diebold_mariano.csv` | Pairwise DM tests on QLIKE loss |
-| `mincer_zarnowitz.csv` | Calibration regressions per model |
-| `var_backtests.csv` | Kupiec and Christoffersen results at 95% and 99% VaR |
-| `02_forecast_comparison.png` | All forecasts vs realized absolute returns, 2015 to 2025 |
-| `03_var_backtest_95.png`, `03_var_backtest_99.png` | VaR bounds with exceedances marked |
-| `regime_2018.png`, `regime_2020.png`, `regime_2024-style.png` | Stress-window zoom charts |
-| `regime_case_studies.csv` | Peak vols and 99% VaR breaches per regime |
-
-## Data schema (CSV mode)
-
-The CSV needs a date column and either prices or returns. Column names are case-insensitive.
-
-| Column role | Accepted names | Notes |
-|---|---|---|
-| Date | `date`, `datetime`, `timestamp`, `time` | Any format parseable by pandas |
-| Price (option A) | `price`, `close`, `adj_close`, `adjclose` | Log returns are computed internally |
-| Return (option B) | `return`, `returns`, `log_return`, `ret` | Decimal or percent both accepted (auto-detected) |
-
-Example:
-
-```
-date,close
-2010-01-04,1132.99
-2010-01-05,1136.52
-...
-```
-
-## Dependencies
-
-Required: `numpy`, `pandas`, `scipy`, `matplotlib`.
-Optional: `arch` (preferred GARCH estimator; a validated internal fallback is used if absent), `yfinance` (only for `--mode yfinance`).
-
-## Methodological notes and honesty rules
-
-- Forecasts are genuinely out of sample: expanding estimation window, quarterly refits, one-day-ahead propagation between refits.
-- QLIKE is the primary loss because it remains consistent for the true model even when scored against the noisy squared-return proxy (Patton, 2011); MSE is reported as secondary.
-- Every GARCH fit is constraint-checked (omega > 0, alpha and beta nonnegative, alpha + beta < 1, alpha + gamma/2 + beta < 1 for GJR, nu > 2); the pipeline halts rather than emit an impossible forecast.
-- Two naive baselines are used: a 250-day rolling historical variance and a fast-moving 21-day rolling historical variance. Every GARCH variant is checked against both on QLIKE, and the check is printed and enforced, not just claimed.
-- The GJR-GARCH leverage term (gamma) is tested for statistical significance (Wald p-value from the arch package's covariance matrix) on the full sample, not just reported as a point estimate.
-- Synthetic demo mode exists to validate the machinery on a known data-generating process. Demo output is labeled as such everywhere and must never be presented as real market evidence.
-- Expected Shortfall is deliberately not reported: without joint VaR-ES scoring functions, a standalone ES figure would risk inconsistency rather than add insight.
-- VaR backtest verdicts are reported honestly: models that fail Kupiec or Christoffersen tests are marked REVIEW, not hidden.
+- Brownlees, C., Engle, R. and Kelly, B. (2011). A practical guide to volatility forecasting through calm and storm. *Journal of Risk*, 14(2), 3–22.
+- Glosten, L., Jagannathan, R. and Runkle, D. (1993). On the relation between the expected value and the volatility of the nominal excess return on stocks. *Journal of Finance*, 48(5), 1779–1801.
+- Patton, A. (2011). Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics*, 160(1), 246–256.
