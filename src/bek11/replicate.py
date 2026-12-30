@@ -88,7 +88,8 @@ def sp500_tables(cfg: dict, sp: pd.Series, zero_days: list[str]) -> dict:
     pers = p["alpha[1]"] + p["gamma[1]"] / 2 + p["beta[1]"]
     path = {"n_refits": int(len(p)), "first": str(p.index[0].date()), "last": str(p.index[-1].date()),
             **{k: {"start": float(p[k].iloc[0]), "end": float(p[k].iloc[-1]), "min": float(p[k].min()), "max": float(p[k].max())}
-               for k in p.columns},
+               for k in p.columns if k not in ("loglik", "cold_start", "restart_gain")},
+            "cold_starts": int(p["cold_start"].sum()),
             "persistence": {"min": float(pers.min()), "max": float(pers.max()), "start": float(pers.iloc[0]), "end": float(pers.iloc[-1])}}
     # how much do the rebuilt zero-return days move Table 2? (score with those days left out instead)
     sens = {}
@@ -347,4 +348,55 @@ def section35(cfg: dict, sp: pd.Series) -> dict:
            for k, v in e["losses_to_translate"].items()}
     s = sp.loc[:"2008-12-31"]
     out["sp500_daily_vol_1990_2008"] = float(s.std() / 100)
+    v = e["losses_to_translate"]["table2"]
+    # QL depends on x/s only, so the percentage reductions do not depend on the true volatility chosen
+    out["table2_own_vol"] = economics.translate(v["GARCH"], v["TARCH"], out["sp500_daily_vol_1990_2008"], e["var_level"], e["bs"])
     return out
+
+
+def fit_summary(material: float = 1.0) -> dict:
+    """How often each model kept the estimate from the textbook restart, over every cached run, and how often that
+    estimate was materially better: a log-likelihood more than `material` above the warm-started fit's."""
+    out = {}
+    for f in sorted(forecast.CACHE.glob("*_params.parquet")):
+        p = pd.read_parquet(f)
+        m = next(k for k in ("APARCH", "EGARCH", "NGARCH", "TARCH", "GARCH") if f"_{k}_" in f.name)
+        d = out.setdefault(m, {"refits": 0, "cold_starts": 0, "material": 0, "runs": 0})
+        d["refits"] += int(len(p))
+        d["cold_starts"] += int(p["cold_start"].sum())
+        gain, restarted = p["restart_gain"], p["cold_start"] > 0
+        d["material"] += int((restarted & ((gain > material) | gain.isna())).sum())   # no gain: the warm fit failed
+        d["runs"] += 1
+    for d in out.values():
+        d["share"] = d["cold_starts"] / d["refits"]
+        d["material_share"] = d["material"] / d["refits"]
+    return out
+
+
+def spike_table() -> pd.DataFrame:
+    """Each run's largest one-day forecast, against its own median and against the largest forecast of the other
+    models on the same series and strategy. A volatile market makes every model spike; a runaway fit makes one."""
+    rows = []
+    for f in sorted(forecast.CACHE.glob("*.parquet")):
+        if f.name.endswith("_params.parquet") or f.name.startswith("table6"):
+            continue
+        m = next(k for k in ("APARCH", "EGARCH", "NGARCH", "TARCH", "GARCH") if f"_{k}_" in f.name)
+        h1 = pd.read_parquet(f, columns=["h1"])["h1"]
+        rows.append({"run": f.stem, "series": f.stem.replace(f"_{m}_", "_"), "model": m,
+                     "max": float(h1.max()), "max / median": float(h1.max() / h1.median())})
+    t = pd.DataFrame(rows)
+    t["max / other models' max"] = [r["max"] / t[(t.series == r.series) & (t.model != r.model)]["max"].median()
+                                    for _, r in t.iterrows()]
+    return t.set_index("run").drop(columns="series").sort_values("max / other models' max", ascending=False)
+
+
+def forecast_spikes(limit: float = 10.0) -> dict:
+    """Summary of spike_table: runs whose largest forecast is more than `limit` times the other models' on the same
+    series, and the largest spikes relative to a run's own median."""
+    t = spike_table()
+    own = t["max / median"].sort_values(ascending=False)
+    flagged = t[t["max / other models' max"] > limit]
+    return {"n_runs": int(len(t)), "limit": limit, "n_flagged": int(len(flagged)),
+            "flagged": {k: float(v) for k, v in flagged["max / other models' max"].items()},
+            "top_own_run": str(own.index[0]), "top_own": float(own.iloc[0]),
+            "n_own_over_100": int((own > 100).sum())}

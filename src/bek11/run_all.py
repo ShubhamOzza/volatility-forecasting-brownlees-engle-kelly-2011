@@ -222,6 +222,8 @@ def main():
     res["in_sample"] = replicate.insample_tables(cfg, mkt, sims)
     res["section35"] = replicate.section35(cfg, sp)
     res["extension"] = replicate.extension_tables(cfg, sp)
+    res["fits"] = replicate.fit_summary()
+    res["sanity"] = replicate.forecast_spikes()
     res["checks"] = replicate.checks(res, t, cfg)
     res["claims"] = {"mine": replicate.score_claims(replicate.my_view(res, cfg)),
                      "paper": replicate.score_claims(replicate.paper_view(t)),

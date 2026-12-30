@@ -92,7 +92,7 @@ def strategy_heatmap(mine: dict, paper: dict, models: list[str], strategies: lis
         for i in range(M.shape[0]):
             for j in range(M.shape[1]):
                 ax.text(j, i, f"{M[i, j]:+.2f}", ha="center", va="center", fontsize=8.5, color=vizstyle.INK)
-        ax.set_xticks(range(len(names)), names, rotation=0)
+        ax.set_xticks(range(len(names)), [n if len(n) <= 9 else n.replace(" ", "\n", 1) for n in names], rotation=0)
         ax.set_yticks(range(len(models)), models if ax is axes[0] else [""] * len(models))
         ax.set_title(title)
         ax.grid(False)
@@ -143,13 +143,13 @@ def panel_floor(per_asset: dict, paper_avg: dict, floor_normal: float, floor_t: 
         ax.plot([i - 0.3, i + 0.3], [paper_avg[p], paper_avg[p]], color=PAPER, lw=2.5, label="paper, panel average" if i == 0 else None)
     ax.axhline(floor_normal, color=vizstyle.INK_2, lw=1, ls="--")
     ax.axhline(floor_t, color=vizstyle.INK_2, lw=1, ls=":")
-    ax.text(2.42, floor_normal, "perfect forecast,\nnormal returns", va="center", fontsize=8, color=vizstyle.INK_2)
-    ax.text(2.42, floor_t, f"perfect forecast,\nt({nu:.1f}) returns", va="center", fontsize=8, color=vizstyle.INK_2)
+    ax.text(2.35, floor_normal - 0.02, "perfect forecast,\nnormal returns", va="top", fontsize=8, color=vizstyle.INK_2)
+    ax.text(2.35, floor_t + 0.02, f"perfect forecast,\nt({nu:.1f}) returns", va="bottom", fontsize=8, color=vizstyle.INK_2)
     ax.set_xticks(range(3), list(names.values()))
-    ax.set_xlim(-0.5, 2.9)
+    ax.set_xlim(-0.5, 2.95)
     ax.set_ylabel("one-day QL loss, TARCH, 2001-2008")
     ax.set_title("Table 4: my per-asset losses against the paper's panel averages")
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper right")
     return _save(fig, "fig7_panel_losses")
 
 

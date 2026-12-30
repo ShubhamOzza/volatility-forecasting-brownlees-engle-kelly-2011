@@ -59,21 +59,14 @@ def walk_forward(r: pd.Series, model: str, strategy: dict, start, end, horizons:
     for j, d in enumerate(refits):
         nxt = refits[j + 1] if j + 1 < len(refits) else last + 1
         ws = window_start(dates, d, strategy["window"])
-        try:
-            params = models.fit(model, x[ws:d + 1], strategy["dist"], prev)
-            if not np.all(np.isfinite(params)):
-                raise ValueError("non-finite estimate")
-        except Exception:                      # keep last week's parameters if an optimisation fails outright
-            if prev is None:
-                raise
-            params = prev
+        params, ll, cold, gain = models.fit_with_loglik(model, x[ws:d + 1], strategy["dist"], prev)
         prev = params
         v = models.forecast(model, x[ws:nxt], params, d - ws, strategy["dist"], sims, seed + j)
         out[d - first:nxt - first] = v[:, cols]
-        rows.append(params)
+        rows.append(list(params) + [ll, float(cold), gain])
     f = pd.DataFrame(out, index=dates[first:last + 1], columns=[f"h{h}" for h in horizons])
     f.index.name = "origin"
-    p = pd.DataFrame(rows, index=dates[refits], columns=models.param_names(model, strategy["dist"]))
+    p = pd.DataFrame(rows, index=dates[refits], columns=models.param_names(model, strategy["dist"]) + ["loglik", "cold_start", "restart_gain"])
     p.index.name = "refit"
     return f, p
 

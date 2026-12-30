@@ -92,11 +92,99 @@ def ngarch_forecast(x: np.ndarray, params: np.ndarray, start: int, horizon: int 
 
 def fit(model: str, x: np.ndarray, dist: str = "normal", start: np.ndarray | None = None) -> np.ndarray:
     """Gaussian (or Student t) maximum likelihood on the returns x; start is the previous refit's estimate."""
+    return fit_with_loglik(model, x, dist, start)[0]
+
+
+def _fit_once(model, x, dist, start):
     if model == "NGARCH":
-        return ngarch_fit(x, dist, start)
+        p = ngarch_fit(x, dist, start)
+        return p, loglik(model, x, p, dist)
     am = arch_model(x, mean="Zero", dist=ARCH_DIST[dist], **SPECS[model])
     res = am.fit(disp="off", starting_values=start, show_warning=False, options={"maxiter": 1000})
-    return np.asarray(res.params, float)
+    return np.asarray(res.params, float), float(res.loglikelihood)
+
+
+def loglik(model: str, x: np.ndarray, params: np.ndarray, dist: str = "normal") -> float:
+    """Log-likelihood of fixed parameters on the returns x."""
+    if model == "NGARCH":
+        return float(-_ngarch_nll(np.asarray(params, float), x, float(np.mean(x ** 2)), dist == "t"))
+    am = arch_model(x, mean="Zero", dist=ARCH_DIST[dist], **SPECS[model])
+    return float(am.fix(params).loglikelihood)
+
+
+def stationary(model: str, p: np.ndarray) -> bool:
+    """The variance recursion mean-reverts: alpha + beta < 1 (GARCH, NGARCH), alpha + gamma/2 + beta < 1 (TARCH),
+    |beta| < 1 (EGARCH, APARCH)."""
+    if not np.all(np.isfinite(p)):
+        return False
+    if model == "GARCH":
+        return p[1] + p[2] < 1
+    if model == "TARCH":
+        return p[1] + p[2] / 2 + p[3] < 1
+    if model == "NGARCH":
+        return p[1] + p[2] < 1
+    return abs(p[3]) < 0.9999          # EGARCH and APARCH: omega, alpha, gamma, beta, ...
+
+
+def constant_variance_loglik(x: np.ndarray) -> float:
+    """Gaussian log-likelihood of a constant variance: the floor any fitted volatility model should clear."""
+    return float(-0.5 * len(x) * (np.log(2 * np.pi) + np.log(np.mean(x ** 2)) + 1))
+
+
+def typical_start(model: str, x: np.ndarray, dist: str = "normal") -> np.ndarray:
+    """Textbook starting values scaled to the data: persistence near 0.98 and a mild asymmetry."""
+    v = float(np.mean(x ** 2))
+    p = {"GARCH": [0.02 * v, 0.08, 0.90],
+         "TARCH": [0.02 * v, 0.03, 0.10, 0.90],
+         "EGARCH": [0.02 * np.log(v), 0.10, -0.08, 0.98],
+         "APARCH": [0.02 * v ** 0.75, 0.05, 0.30, 0.90, 1.5],
+         "NGARCH": [0.02 * v, 0.06, 0.90, -0.5 * np.sqrt(v)]}[model]
+    return np.asarray(p + ([8.0] if dist == "t" else []), float)
+
+
+def fit_with_loglik(model: str, x: np.ndarray, dist: str = "normal", start: np.ndarray | None = None):
+    """Fit from two starting points, last week's estimate and textbook values, and keep the more likely valid one.
+
+    Valid means stationary, finite and better than a constant variance. A warm start alone can stay in a poor local
+    optimum for years (NGARCH on exchange rates) or land on parameters whose variance path collapses on a shifted
+    window (EGARCH on a 4-year window); the second start catches both. If neither is valid, the package's own
+    starting values are tried, then the validity rules are relaxed in turn, since a boundary estimate (beta = 1 on a
+    short sample) is still the MLE. Returns (params, loglik, restarted, gain): restarted is True when the kept estimate
+    did not come from last week's, and gain is how much higher its log-likelihood is than the warm-started fit's.
+    """
+    floor = constant_variance_loglik(x)
+    cands = []
+
+    def attempt(s, restarted):
+        try:
+            p, ll = _fit_once(model, x, dist, s)
+            cands.append((np.asarray(p, float), ll, restarted))
+        except Exception:
+            pass
+
+    warm = start is not None
+    if warm:
+        attempt(start, False)
+        try:
+            cands.append((np.asarray(start, float), loglik(model, x, start, dist), False))
+        except Exception:
+            pass
+    attempt(typical_start(model, x, dist), warm)
+
+    def ok(c, need_floor=True, need_stationary=True):
+        return (np.all(np.isfinite(c[0])) and np.isfinite(c[1]) and (not need_floor or c[1] >= floor)
+                and (not need_stationary or stationary(model, c[0])))
+
+    valid = [c for c in cands if ok(c)]
+    if not valid:
+        attempt(None, warm)
+        valid = [c for c in cands if ok(c)] or [c for c in cands if ok(c, need_floor=False)] or \
+            [c for c in cands if ok(c, need_floor=False, need_stationary=False)]
+    if not valid:
+        raise RuntimeError(f"no finite {model} estimate")
+    best = max(valid, key=lambda c: c[1])
+    warm_fit = cands[0][1] if warm and cands and not cands[0][2] else np.nan
+    return best[0], best[1], best[2], float(best[1] - warm_fit) if np.isfinite(warm_fit) else np.nan
 
 
 def param_names(model: str, dist: str = "normal") -> list[str]:

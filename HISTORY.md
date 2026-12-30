@@ -44,3 +44,20 @@ The tests use synthetic data only to check the maths: QL's properties, the perfe
 A first timing run showed the whole job is small: TARCH over eight years of weekly refits takes about five seconds, APARCH about thirty, and one simulated 82-year history half a second. The October one-day TARCH forecasts and the new ones agree to four decimals.
 
 Code: src/bek11/*.py, tests/test_bek11.py.
+
+## 4. The full run, and the optimiser
+
+The full job is 200 walk-forward runs: the five models under six strategies on the S&P 500 (30), the base strategy from 2009 to the end of 2026 (5), and the base strategy on 33 currencies and ETFs (165), plus 5,000 simulated histories for Table 6.
+
+The first run went wrong for EGARCH. Starting each weekly fit from last week's estimate, the optimiser walked off on a few series to a persistence of one and slopes in the millions, and the forecasts exploded into losses above 10^100. I added a guard: accept a warm-started fit only if it is stationary and at least as likely as last week's estimate on the same data, and otherwise refit from the package's default start. The rerun stopped on the euro, whose first APARCH fit on two years of data is a boundary estimate (beta = 1); that is still the maximum, so the guard now keeps it. A third run still had EGARCH exploding on the euro, Industrials and the S&P 500 4-year window: the optimiser was stuck at a fit far worse than a constant variance, and last week's estimate was just as bad, so the guard saw no problem. I added the constant-variance likelihood as a floor and reran everything.
+
+Two more problems only showed when I checked the write-up against the tables. EGARCH on the 4-year window lost 30.3% at one day against the appendix's 2.3%. One week in December 2005 accounted for it: last week's estimate had a negative size coefficient, which in EGARCH feeds on itself (a small variance makes a large standardised return, which makes the variance smaller), and on the window shifted by one week its fitted variance collapsed to 4e-7 in January 2004. The default start gave nonsense too (a slope of -209), and that week's one-day forecasts reached 1e72. And NGARCH's fall 2008 one-day loss on currencies was 3.21 against the paper's 1.94. On the Canadian dollar an early fit had landed in a poor optimum (beta = 0 and a shift term of -14, close to a constant variance), about 150 log-likelihood points below the best fit, and every later warm start stayed there.
+
+The final rule: every refit runs the optimiser twice, from last week's estimate and from textbook values scaled to the data, and keeps the more likely of the stationary estimates that beat a constant variance; the package default is tried only if neither is valid. The textbook start ends higher in 26% to 42% of refits, but almost always by rounding; it is better by more than one log-likelihood point in 0.5% of EGARCH refits and under 0.05% for the other models. The run now takes 18 minutes instead of 8. This is the one change after pre-registration.
+
+I also added a spike check: each run's largest one-day forecast against the other models' on the same series. Only EGARCH on the Hong Kong dollar stands out, on a few days between 2002 and 2004. Every model spikes on the peg move, the won and the rupee in 2008, so those are the market.
+
+Results: Table 2 within 0.007 on average (largest gap 0.028, EGARCH at one month) with the same one-day ranking; 15 of 17 checks pass, the failures being the panel loss levels (registered expecting to fail) and the simulated Table 6 probabilities (3.3 points against 3); 15 of 18 claims hold on my numbers and all 18 on the paper's; 4 of 5 hold from 2009 on.
+
+Code: src/bek11/models.py (two starts), forecast.py, replicate.py, run_all.py, figures.py. Output: reports/results.json, figures/.
+
