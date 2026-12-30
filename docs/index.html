@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Did GARCH volatility forecasts break down in 2008? Brownlees, Engle &amp; Kelly (2011) replication</title>
+<meta name="description" content="A replication of Brownlees, Engle and Kelly (2011): five GARCH models forecasting S&amp;P 500, currency, sector and country volatility from one day to one month, through the 2008 crisis and after.">
+<!-- Generated from docs/index.template.html by tools/render.py. Every number comes from reports/results.json. -->
+<style>
+  :root { --ink: #191919; --ink2: #666666; --accent: #1d5fb0; --deep: #0f2f57; --card: #f3f6fa; --line: #dde3ea; --bg: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e8ecf0; --ink2: #a8b2bd; --accent: #7fb2ee; --card: #18212b; --line: #2a3644; --bg: #0f151c; }
+    figure img { background: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; line-height: 1.2; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: #0f2f57; color: #fff; padding: 64px 0 48px; }
+  .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; }
+  .hero p.lead { font-size: 20px; color: #e3ecf7; max-width: 780px; margin: 0 0 26px; }
+  .hero .meta { color: #a9c4e6; font-size: 15px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 24px; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #f47230; color: #191919; }
+  .btn.ghost { border: 1.5px solid #a9c4e6; color: #fff; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; padding: 12px 24px; font-size: 15px; white-space: nowrap; }
+  nav.toc a { text-decoration: none; color: var(--ink2); }
+  section { padding: 48px 0 8px; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  p.sub { color: var(--ink2); max-width: 800px; margin-top: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 24px 0; }
+  .stat { background: var(--card); border-radius: 12px; padding: 20px; }
+  .stat .n { font-family: Cambria, Georgia, serif; font-size: 40px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-weight: 700; }
+  .stat .s { color: var(--ink2); font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 15px; }
+  th { text-align: left; background: #0f2f57; color: #fff; padding: 9px 11px; font-weight: 600; }
+  td { padding: 9px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
+  figcaption { color: var(--ink2); font-size: 14px; margin-top: 8px; }
+  .note { background: var(--card); border-left: 4px solid #f47230; border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+  code { font-size: 15px; }
+  footer { margin-top: 56px; padding: 28px 0 44px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Did GARCH volatility forecasts break down in 2008?</h1>
+    <p class="lead">A replication of Brownlees, Engle and Kelly (2011): five GARCH models forecasting daily volatility
+      from one day to one month ahead, refitted every week on the S&amp;P 500 and on panels of currencies, sectors and
+      countries, scored through the crisis and then run unchanged to 2026.</p>
+    <div class="btns">
+      <a class="btn primary" href="#results">See the results</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/volatility-forecasting-brownlees-engle-kelly-2011">Code on GitHub</a>
+      <a class="btn ghost" href="https://github.com/ShubhamOzza/volatility-forecasting-brownlees-engle-kelly-2011/blob/main/notebooks/BEK_2011_Replication.ipynb">The notebook</a>
+      <a class="btn ghost" href="https://ctbrownlees.github.io/docs/volfor-appendix.pdf">The online appendix</a>
+    </div>
+    <div class="meta">Shubham Oza &middot; Volatility forecasting replication &middot; data to 2026-12-29</div>
+  </div>
+</header>
+<nav class="toc"><div class="wrap">
+  <a href="#results">Results</a><a href="#method">Method</a><a href="#crisis">Fall 2008</a>
+  <a href="#panels">Panels</a><a href="#history">Since 1926</a><a href="#after">After the paper</a><a href="#limits">Limits</a>
+</div></nav>
+<main class="wrap">
+<section id="results">
+  <h2>Results at a glance</h2>
+  <div class="stats">
+    <div class="stat"><div class="n">0.007</div><div class="l">average gap to the paper's Table 2</div>
+      <div class="s">25 losses, five models by five horizons; same one-day ranking</div></div>
+    <div class="stat"><div class="n">1.00&times;</div><div class="l">TARCH one-day loss, fall 2008 vs 2001-2008</div>
+      <div class="s">one month: 1.73&times; (paper 1.77&times;)</div></div>
+    <div class="stat"><div class="n">15 / 18</div><div class="l">claims hold on my numbers</div>
+      <div class="s">4 of 5 still hold after 2008</div></div>
+    <div class="stat"><div class="n">15 / 17</div><div class="l">registered checks pass</div>
+      <div class="s">the panel loss levels and the simulated Table 6 miss</div></div>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>1d</th><th>1w</th><th>2w</th><th>3w</th><th>1m</th></tr></thead><tbody><tr><td>GARCH</td><td>1.451 (1.462)</td><td>1.473 (1.481)</td><td>1.517 (1.520)</td><td>1.573 (1.574)</td><td>1.637 (1.645)</td></tr><tr><td>TARCH</td><td>1.405*** (1.415***)</td><td>1.434*** (1.442***)</td><td>1.476*** (1.478***)</td><td>1.546** (1.547***)</td><td>1.616* (1.624)</td></tr><tr><td>EGARCH</td><td>1.411*** (1.420***)</td><td>1.445*** (1.458***)</td><td>1.498* (1.505)</td><td>1.576 (1.592)</td><td>1.656 (1.684)</td></tr><tr><td>APARCH</td><td>1.406*** (1.417***)</td><td>1.439*** (1.446***)</td><td>1.484*** (1.485***)</td><td>1.556 (1.557*)</td><td>1.626 (1.633)</td></tr><tr><td>NGARCH</td><td>1.414*** (1.422***)</td><td>1.451*** (1.459***)</td><td>1.499** (1.498*)</td><td>1.578 (1.574***)</td><td>1.663 (1.659)</td></tr><tr><td>HIS (60-day)</td><td>1.505 (1.518)</td><td>1.525 (1.541)</td><td>1.569 (1.577)</td><td>1.614 (1.626)</td><td>1.669 (1.692)</td></tr><tr><td>EWMA (my addition)</td><td>1.462</td><td>1.484</td><td>1.528</td><td>1.591</td><td>1.651</td></tr></tbody></table></div>
+  <p class="sub">Average QL loss on the S&amp;P 500, 2001-2008, mine (paper, appendix Table 6). Stars: one-sided Diebold-Mariano test
+    against GARCH at 10%, 5% and 1%.</p>
+  <figure><img src="figures/fig2_table2_vs_paper.png" alt="My Table 2 losses against the paper's, by model and horizon">
+    <figcaption>TARCH has the lowest one-day loss and GARCH the highest, 0.046 apart
+      (paper 0.045).</figcaption></figure>
+</section>
+<section id="method">
+  <h2>The method</h2>
+  <p class="sub">Every Friday from 2001 to 2008 each model is refitted by maximum likelihood on all returns since 1990
+    and forecasts the variance of each of the next 22 trading days. The forecasts are scored with the QL loss, which
+    punishes forecasts that are too low more than forecasts that are too high, against the squared return of the
+    target day. The paper's appendix varies the window, the refit frequency and the error distribution; I run all six
+    strategies on all five models.</p>
+  <figure><img src="figures/fig1_tarch_forecasts.png" alt="TARCH one-day and one-month volatility forecasts on the S&amp;P 500, 2001 to 2008">
+    <figcaption>One-day forecasts follow the market within days; one-month forecasts lag it, which is where the crisis
+      losses come from.</figcaption></figure>
+  <figure><img src="figures/fig4_strategies_1m.png" alt="Loss change of each estimation strategy against the base strategy, one month ahead">
+    <figcaption>Expanding windows beat 4- and 8-year windows; refitting daily instead of weekly changes losses by at
+      most 0.17%.</figcaption></figure>
+</section>
+<section id="crisis">
+  <h2>Fall 2008 (the paper's Table 3)</h2>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>1d</th><th>1w</th><th>2w</th><th>3w</th><th>1m</th></tr></thead><tbody><tr><td>GARCH</td><td>1.556 (1.664)</td><td>1.709 (1.788)</td><td>2.230 (2.304)</td><td>2.550 (2.593)</td><td>3.261 (3.324)</td></tr><tr><td>TARCH</td><td>1.409 (1.461)</td><td>1.531 (1.560)</td><td>1.963 (1.985)</td><td>2.294 (2.311)</td><td>2.803 (2.875)</td></tr><tr><td>EGARCH</td><td>1.544 (1.701)</td><td>1.739 (1.992)</td><td>2.426 (2.809)</td><td>2.998 (3.453)</td><td>3.861 (4.386)</td></tr><tr><td>APARCH</td><td>1.483 (1.565)</td><td>1.623 (1.695)</td><td>2.144 (2.233)</td><td>2.541 (2.631)</td><td>3.134 (3.306)</td></tr><tr><td>NGARCH</td><td>1.507 (1.653)</td><td>1.669 (1.815)</td><td>2.243 (2.376)</td><td>2.665 (2.781)</td><td>3.518 (3.561)</td></tr><tr><td>HIS (60-day)</td><td>1.995 (2.267)</td><td>2.252 (2.522)</td><td>2.824 (3.091)</td><td>3.246 (3.426)</td><td>3.863 (4.001)</td></tr><tr><td>EWMA (my addition)</td><td>1.537</td><td>1.668</td><td>2.132</td><td>2.401</td><td>2.998</td></tr><tr><td>TARCH, dated by target day</td><td>1.409</td><td>1.565</td><td>1.958</td><td>2.603</td><td>3.701</td></tr></tbody></table></div>
+  <figure><img src="figures/fig3_fall2008.png" alt="Losses in fall 2008 against the full sample, by horizon">
+    <figcaption>One-day forecasts were as good in the crisis as before it; one-month forecasts were not.</figcaption></figure>
+</section>
+<section id="panels">
+  <h2>Currencies, sectors and countries (Table 4)</h2>
+  <p class="sub">The model rankings replicate: asymmetric models win for equities, not for currencies. The loss levels
+    do not: mine sit close to the perfect-forecast floor of 1.27.</p>
+  <div class="scroll"><table><thead><tr><th>Panel</th><th>Model</th><th>1d</th><th>1w</th><th>2w</th><th>3w</th><th>1m</th></tr></thead><tbody><tr><td>Exchange rates</td><td>GARCH</td><td>1.617 (1.970)</td><td>1.808 (2.038)</td><td>1.808 (2.096)</td><td>1.841 (2.120)</td><td>1.857 (2.139)</td></tr><tr><td>Exchange rates</td><td>TARCH</td><td>1.639 (1.976)</td><td>1.812 (2.038)</td><td>1.795 (2.093)</td><td>1.825* (2.118)</td><td>1.847 (2.138)</td></tr><tr><td>Exchange rates</td><td>EGARCH</td><td>1.695 (1.991)</td><td>1.854 (2.073)</td><td>1.877 (2.133)</td><td>1.952 (2.171)</td><td>2.018 (2.226)</td></tr><tr><td>Exchange rates</td><td>APARCH</td><td>1.648 (1.987)</td><td>1.729 (2.050)</td><td>1.711 (2.099)</td><td>1.748 (2.117)</td><td>1.789 (2.130)</td></tr><tr><td>Exchange rates</td><td>NGARCH</td><td>1.671 (1.971)</td><td>1.781 (2.046)</td><td>1.737 (2.097)</td><td>1.748 (2.120)</td><td>1.755 (2.140)</td></tr><tr><td>Equity sectors</td><td>GARCH</td><td>1.287 (2.259)</td><td>1.324 (2.290)</td><td>1.374 (2.340)</td><td>1.419 (2.380)</td><td>1.462 (2.434)</td></tr><tr><td>Equity sectors</td><td>TARCH</td><td>1.265*** (2.236***)</td><td>1.301*** (2.266***)</td><td>1.348*** (2.313***)</td><td>1.396*** (2.356***)</td><td>1.442*** (2.412***)</td></tr><tr><td>Equity sectors</td><td>EGARCH</td><td>1.274** (2.270)</td><td>1.311** (2.303)</td><td>1.353*** (2.349)</td><td>1.402** (2.392)</td><td>1.445** (2.447)</td></tr><tr><td>Equity sectors</td><td>APARCH</td><td>1.264*** (2.235***)</td><td>1.302*** (2.268***)</td><td>1.349*** (2.314***)</td><td>1.399*** (2.359***)</td><td>1.443*** (2.414***)</td></tr><tr><td>Equity sectors</td><td>NGARCH</td><td>1.269*** (2.238***)</td><td>1.312*** (2.277***)</td><td>1.364** (2.323***)</td><td>1.417 (2.369***)</td><td>1.467 (2.426*)</td></tr><tr><td>Country ETFs</td><td>GARCH</td><td>1.256 (2.272)</td><td>1.295 (2.303)</td><td>1.349 (2.351)</td><td>1.411 (2.400)</td><td>1.495 (2.478)</td></tr><tr><td>Country ETFs</td><td>TARCH</td><td>1.235*** (2.253***)</td><td>1.279*** (2.289***)</td><td>1.331*** (2.337***)</td><td>1.394** (2.389**)</td><td>1.470* (2.464**)</td></tr><tr><td>Country ETFs</td><td>EGARCH</td><td>1.242*** (2.262)</td><td>1.291 (2.300)</td><td>1.349 (2.352)</td><td>1.412 (2.406)</td><td>1.482 (2.475)</td></tr><tr><td>Country ETFs</td><td>APARCH</td><td>1.235*** (2.259***)</td><td>1.283** (2.295*)</td><td>1.338* (2.344)</td><td>1.401 (2.396)</td><td>1.473 (2.467)</td></tr><tr><td>Country ETFs</td><td>NGARCH</td><td>1.235*** (2.255***)</td><td>1.284** (2.293**)</td><td>1.341 (2.342*)</td><td>1.406 (2.394)</td><td>1.484 (2.469)</td></tr></tbody></table></div>
+  <figure><img src="figures/fig7_panel_losses.png" alt="Panel losses, mine and the paper's, against the perfect-forecast floor">
+    <figcaption>The gap is largest for sectors, 0.97 at one day.</figcaption></figure>
+</section>
+<section id="history">
+  <h2>How rare was 2008? (Tables 5 and 6)</h2>
+  <p class="sub">A TARCH model fitted to the daily US market since 1926 says how often a four-month stretch was as hard
+    to forecast as fall 2008: in 1.4% of windows at one month (paper
+    1.3%). 5000 simulated histories give
+    1.2% (paper 2%).</p>
+  <div class="scroll"><table><thead><tr><th>Probability (%)</th><th>1d</th><th>1w</th><th>2w</th><th>3w</th><th>1m</th></tr></thead><tbody><tr><td>Historical (Student t fit)</td><td>52.3 (54.5)</td><td>38.0 (38.2)</td><td>11.2 (12.3)</td><td>4.0 (3.6)</td><td>1.4 (1.3)</td></tr><tr><td>Historical (Gaussian fit)</td><td>52.0 (54.5)</td><td>36.5 (38.2)</td><td>10.1 (12.3)</td><td>3.0 (3.6)</td><td>1.2 (1.3)</td></tr><tr><td>Simulated</td><td>60.3 (53.8)</td><td>41.7 (35.4)</td><td>9.8 (11.4)</td><td>2.7 (3.9)</td><td>1.2 (2.0)</td></tr><tr><td>Simulation standard error</td><td>0.7</td><td>0.7</td><td>0.4</td><td>0.2</td><td>0.2</td></tr></tbody></table></div>
+  <figure><img src="figures/fig6_exceedance.png" alt="Probability of losses as large as fall 2008, historical and simulated">
+    <figcaption>Fall 2008 was rare for one-month forecasts and ordinary for one-day forecasts.</figcaption></figure>
+</section>
+<section id="after">
+  <h2>After the paper: 2009 to 2026</h2>
+  <p class="sub">Same code, same settings, registered before the run. 4 of the
+    5 claims I carried forward still hold.</p>
+  <div class="scroll"><table><thead><tr><th>Model</th><th>1d</th><th>1w</th><th>2w</th><th>3w</th><th>1m</th></tr></thead><tbody><tr><td>GARCH</td><td>1.622</td><td>1.742</td><td>1.809</td><td>1.928</td><td>1.984</td></tr><tr><td>TARCH</td><td>1.575***</td><td>1.716**</td><td>1.792*</td><td>1.905*</td><td>1.973</td></tr><tr><td>EGARCH</td><td>1.568***</td><td>1.720</td><td>1.804</td><td>1.902</td><td>1.958</td></tr><tr><td>APARCH</td><td>1.561***</td><td>1.710**</td><td>1.792*</td><td>1.895*</td><td>1.951</td></tr><tr><td>NGARCH</td><td>1.564***</td><td>1.710***</td><td>1.790**</td><td>1.902*</td><td>1.967</td></tr><tr><td>HIS</td><td>1.768</td><td>1.894</td><td>2.016</td><td>2.214</td><td>2.372</td></tr><tr><td>EWMA</td><td>1.664</td><td>1.813</td><td>1.915</td><td>2.107</td><td>2.233</td></tr></tbody></table></div>
+  <figure><img src="figures/fig8_yearly_losses.png" alt="One-day TARCH loss by year, 2001 to the present">
+    <figcaption>In spring 2020 one-month losses reached 12.2, far above 2008, while
+      one-day losses stayed at 1.35.</figcaption></figure>
+</section>
+<section id="limits">
+  <h2>Limits</h2>
+  <div class="note">Only the squared-return proxy: the paper's realized-variance results need intraday TAQ data. Yahoo
+    and FRED replace Datastream. The currency, sector and country panels match the paper's rankings but not its loss
+    levels, and I could not find the cause. One change was made after pre-registration: each weekly fit now starts from
+    textbook values as well as from last week's estimate, and keeps the more likely answer, because warm starts alone
+    left EGARCH and NGARCH stuck in bad optima on a few series.</div>
+</section>
+</main>
+<footer><div class="wrap">Shubham Oza &middot; <a href="https://shubhamozza.github.io/shubhamoza.github.io/">Portfolio</a> &middot;
+  Every number on this page is generated from reports/results.json.</div></footer>
+</body>
+</html>

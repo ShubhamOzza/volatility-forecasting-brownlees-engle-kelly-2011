@@ -61,3 +61,9 @@ Results: Table 2 within 0.007 on average (largest gap 0.028, EGARCH at one month
 
 Code: src/bek11/models.py (two starts), forecast.py, replicate.py, run_all.py, figures.py. Output: reports/results.json, figures/.
 
+## 5. The write-up
+
+The notebook, README, docs page and model card are written from results.json, with every number a token. Checking each sentence against the final tables changed several: the Hong Kong dollar's EGARCH spikes span 2002 to 2004, not only the 2003 peg move; some ETF losses sit below the normal perfect-forecast floor, which zero-return days and whole-cent prices explain, so "between the two floors" was wrong; a panel loss of 2.2 needs forecasts three times too low or six times too high, not "three to six"; and the bracketed paper numbers come from appendix Table 6, which differs from Table 2 only for GARCH at one day (1.462 against 1.460). The panel chart's floor labels overlapped and the strategy heatmap's column names ran together; both were redrawn.
+
+Files: notebooks/BEK_2011_Replication.ipynb, README.md, MODEL_CARD.md, docs/, tools/.
+
