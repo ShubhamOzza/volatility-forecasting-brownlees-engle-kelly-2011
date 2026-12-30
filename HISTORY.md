@@ -67,3 +67,8 @@ The notebook, README, docs page and model card are written from results.json, wi
 
 Files: notebooks/BEK_2011_Replication.ipynb, README.md, MODEL_CARD.md, docs/, tools/.
 
+## 6. Portfolio card
+
+The card text comes from tokens and its thumbnail is drawn from the yearly one-day losses of GARCH and TARCH, so it carries no typed number.
+
+Files: tools/make_card.py, reports/card.json.
