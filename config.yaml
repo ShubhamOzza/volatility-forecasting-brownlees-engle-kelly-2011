@@ -1,0 +1,167 @@
+# Every setting of the replication. Committed on its own before any new result was computed.
+# The October 2026 notebook already ran Table 2, Table 3, the TARCH panels (Table 4), Tables 5 and 6, the
+# S&P 500 zero-return fix and the window dating, so the tolerances marked "seen" below were set after seeing
+# those results. Everything marked "blind" (the estimation strategies, the baselines, MSE, the Diebold-Mariano
+# tests, the other four models on the panels, the option translation, the parameter paths, the currency
+# quoting convention and the claims) is registered before any of it was run.
+
+paper:
+  citation: "Brownlees, C., Engle, R. and Kelly, B. (2011). A practical guide to volatility forecasting through calm and storm. Journal of Risk 14(2), 3-22."
+  doi: "10.21314/JOR.2012.237"
+
+data:
+  refresh: false               # true re-downloads every file; the run records the first and last date of each series
+  sp500:
+    total_return: "^SP500TR"   # Yahoo; stands in for Datastream's dividend-adjusted S&P 500 (p.9)
+    price: "^GSPC"             # used only to rebuild days where the total-return index did not move
+    download_start: "1989-12-01"
+    first_return: "1990-01-02" # "all available returns (beginning with 1990)", p.5
+    zero_returns: rebuild      # seen: a zero total-return day is rebuilt as price-index return + that month's mean daily dividend accrual
+  fred_url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id="
+  fx:                          # FRED H.10 noon buying rates; quote: usd_per = FRED already quotes USD per unit, invert = FRED quotes units per USD
+    Australian dollar: {id: DEXUSAL, quote: usd_per}
+    British pound:     {id: DEXUSUK, quote: usd_per}
+    Canadian dollar:   {id: DEXCAUS, quote: invert}
+    Euro:              {id: DEXUSEU, quote: usd_per}
+    Indian rupee:      {id: DEXINUS, quote: invert}
+    Hong Kong dollar:  {id: DEXHKUS, quote: invert}
+    Japanese yen:      {id: DEXJPUS, quote: invert}
+    Korean won:        {id: DEXKOUS, quote: invert}
+    Swiss franc:       {id: DEXSZUS, quote: invert}
+    Thai baht:         {id: DEXTHUS, quote: invert}
+  fx_convention: "USD price of one unit of foreign currency, so a negative return is a dollar appreciation"   # blind (October used FRED's quotes as they come)
+  sectors: {Consumer Discretionary: XLY, Consumer Staples: XLP, Energy: XLE, Financials: XLF, Healthcare: XLV,
+            Industrials: XLI, Materials: XLB, Technology: XLK, Utilities: XLU}
+  countries: {Singapore: EWS, Netherlands: EWN, Japan: EWJ, Australia: EWA, Belgium: EWK, Canada: EWC, Germany: EWG,
+              Hong Kong: EWH, Italy: EWI, Switzerland: EWL, Sweden: EWD, Spain: EWP, Mexico: EWW, UK: EWU}
+  countries_left_out: "World, Emerging Markets and BRIC: no iShares fund for them existed in March 1996, so they cannot join a balanced panel from the paper's start date"
+  etf_prices: "Yahoo adjusted close (splits and dividends)"
+  etf_download: {start: "1996-01-01", end: "2009-01-10"}
+  panel_begin: {fx: "1999-01-05", sectors: "1998-12-23", countries: "1996-03-19"}   # Table 1
+  market_1926:
+    url: "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip"
+    return: "log(1 + (Mkt-RF + RF)/100) * 100"     # CRSP value-weighted market, daily
+  returns: "100 * log price difference"           # percent log returns everywhere
+
+periods:
+  out_of_sample: {start: "2001-01-01", end: "2008-12-31"}   # p.9
+  crisis: {start: "2008-09-01", end: "2008-12-31"}          # "September 2008 through December 2008", p.13
+  extension: {start: "2009-01-01", end: latest}             # the base strategy run unchanged; end = last close in the data
+  covid: {start: "2020-02-15", end: "2020-05-31", dating: target}   # seen (October)
+  in_sample: {start: "1926-07-01", end: "2008-12-31"}       # Tables 5 and 6
+
+forecast:
+  horizons: [1, 5, 10, 15, 22]
+  labels: ["1d", "1w", "2w", "3w", "1m"]
+  models: [GARCH, TARCH, EGARCH, APARCH, NGARCH]
+  mean: zero
+  multi_step:
+    GARCH: analytic
+    TARCH: analytic            # E[indicator] = 1/2 under a symmetric innovation
+    NGARCH: analytic           # h(k+1) = omega + alpha*gamma^2 + (alpha + beta) h(k)
+    EGARCH: simulation
+    APARCH: simulation
+  simulation_paths: 1000
+  seed: 2011
+  refit_rule: "parameters are estimated at the close of the last trading day of each period (week, month or day) on data through that close, and used for forecasts made at that close and every close until the next refit"
+  start_values: "each refit starts the optimiser from the previous refit's estimates"
+
+strategies:                    # appendix Tables 1-5; base is the paper's (p.5)
+  base:           {window: expanding, update: weekly,  dist: normal}
+  student_t:      {window: expanding, update: weekly,  dist: t}
+  window_4y:      {window: 4,         update: weekly,  dist: normal}   # rolling, years
+  window_8y:      {window: 8,         update: weekly,  dist: normal}
+  update_monthly: {window: expanding, update: monthly, dist: normal}
+  update_daily:   {window: expanding, update: daily,   dist: normal}
+  panels: [base]               # the panels use the base strategy, as in Table 4
+  extension: [base]
+
+baselines:
+  HIS: {days: 60}              # appendix Tables 6-7: 60-day historical variance, mean of squared returns, flat across horizons
+  EWMA: {lambda: 0.94, init_days: 250}   # my addition: RiskMetrics, flat across horizons
+
+scoring:
+  losses: [QL, MSE]            # p.7; MSE on percent returns
+  proxy: squared_return
+  dating: "origin: a forecast counts in a window when its target day is in the window and its origin is the window's first trading day or the close just before it"   # seen
+  dating_alternative: target   # every forecast whose target day is in the window, reported next to origin dating for fall 2008
+  zero_returns: "panels and the 1926 market: days with a zero return are left out of scoring (QL takes the log of the squared return) and counted"
+  diebold_mariano:
+    sided: one                 # H0: equal or inferior predictive ability (appendix Table 6 note)
+    kernel: bartlett
+    lag: "(h - 1) + floor(4 * (T / 100) ** (2 / 9))"
+    stars: [0.10, 0.05, 0.01]
+    panel: "on the cross-asset mean of the loss differential each day"
+  win_frequency: "share of assets in a panel for which the model has the lowest average loss"
+
+in_sample:                     # Tables 5 and 6
+  model: TARCH
+  primary_dist: t              # Table 5 caption and the simulation of p.18; the Gaussian fit (p.18 text) is reported too
+  windows:
+    full: ["1926-07-01", "2008-12-31"]
+    calm: ["2003-01-01", "2008-08-31"]
+    crisis: ["2008-09-01", "2008-12-31"]
+  dating: target
+  historical: "overlapping windows as long as the crisis (in trading days), target days up to 2008-08-31"
+  simulations: 5000
+  seed: 2008
+  sim_start: unconditional_variance
+
+economics:                     # Section 3.5
+  true_vol: 0.0146
+  check_true_vol: "daily standard deviation of S&P 500 returns, 1990-2008"
+  losses_to_translate:
+    quoted: {GARCH: 0.247, TARCH: 0.243}       # as printed in the text, p.15
+    table2: {GARCH: 0.273, TARCH: 0.243}       # Table 2, rv, 1d
+  var_level: 0.01
+  bs: {rate: 0.01, ttm_days: 1, year_days: 365, spot: 1.0, strike: 1.0, vol_annualisation: "x * sqrt(365), so sigma * sqrt(T) = x"}
+
+diagnostics:
+  ljung_box_lags: [10, 20]
+  arch_lm_lags: 10
+  residual_fit: {model: TARCH, start: "1990-01-02", end: "2000-12-31"}   # the data the first forecast is fitted on
+  parameter_path: TARCH        # weekly base-strategy estimates, against appendix Figure 1
+
+tolerances:
+  table2_ql_mean_abs: 0.02          # seen (October 0.007)
+  table2_ql_max_abs: 0.05           # seen (October 0.027)
+  table2_rank_1d_identical: true    # seen
+  appx6_his_ql_mean_abs: 0.03       # blind
+  appx6_mse_mean_rel: 0.15          # blind, mean |mine/paper - 1| over the five models and HIS
+  table3_fall_mean_abs: 0.15        # seen
+  appx7_fall_ql_mean_abs: 0.25      # blind for the four models other than TARCH and for HIS
+  table4_mean_abs: 0.10             # seen; October's levels miss by about 1, so this check is expected to fail
+  appx8_sign_agreement: 0.75        # blind: share of (panel, asymmetric model, horizon) cells where model minus GARCH has the paper's sign
+  table5_mean_abs: 0.15             # seen; the paper prints one decimal
+  table6_mean_abs_pp: 3.0           # seen, percentage points, each row
+  section35_x_abs: 0.0001           # blind
+  strategy_window_sign_agreement: 0.80   # blind: share of (model, window, horizon) cells where the gain has the paper's sign
+  strategy_update_max_abs_pct: 1.0       # blind: every daily and monthly update gain within this many percent
+  parameter_path_alpha_declines: true    # blind: TARCH alpha ends 2008 below where it starts 2001
+  parameter_path_persistence: [0.98, 0.995]   # blind: alpha + gamma/2 + beta at every refit
+
+claims:                        # scored on my results and on the paper's own printed numbers; all blind except where noted
+  c1:  {text: "All four asymmetric models beat GARCH at one day on the S&P 500, significant at 5%", source: p13_asymmetric_better_short}
+  c2:  {text: "TARCH has the lowest one-day loss of the five models", source: p13_asymmetric_better_short}
+  c3:  {text: "Every model's loss rises with the horizon", source: p13_asymmetric_better_short}
+  c4:  {text: "TARCH's gain over GARCH is not significant (10%) at one month", source: p13_insignificant_1m}
+  c5:  {text: "All five models beat the 60-day historical variance at one day", source: p11_no_large_gains}
+  c6:  {text: "TARCH's fall 2008 one-day loss is less than 10% above its full-sample loss", source: p13_fall_short_modest_long_double}
+  c7:  {text: "TARCH's fall 2008 one-month loss is 1.5 to 2.5 times its full-sample loss", source: p13_fall_short_modest_long_double}
+  c8:  {text: "TARCH has the lowest fall 2008 loss of the five models at every horizon", source: p13_fall_short_modest_long_double}
+  c9:  {text: "Rolling windows lose to the expanding window in at least 80% of model-horizon-window cells", source: p20_longest_window}
+  c10: {text: "No daily or monthly update changes the loss by 1% or more in any model-horizon cell", source: p11_no_large_gains}
+  c11: {text: "Student t gives no significant (10%) one-day gain for any model", source: p20_student_t}
+  c12: {text: "Student t gives a significant (10%) one-month gain for at least three of the five models", source: p20_student_t}
+  c13: {text: "TARCH beats GARCH at every horizon on both equity panels, significant (10%) at one day", source: p14_tarch_dominant_equities}
+  c14: {text: "No asymmetric model beats GARCH significantly (10%) at any horizon on exchange rates", source: p14_garch_fine_fx}
+  c15: {text: "On every panel TARCH's fall 2008 one-day loss is within 10% of its full-sample loss and its one-month loss is at least 1.4 times as large", source: p14_panels_fall}
+  c16: {text: "In sample, the crisis one-day loss is within 0.15 of the 1926-2008 loss and the crisis one-month loss is at least 1.5 times as large", source: p19_crisis_typical_1d}
+  c17: {text: "The historical probability of a loss as large as fall 2008's is between 25% and 75% at one day and below 5% at one month", source: p19_crisis_typical_1d}
+  c18: {text: "The simulated probability at one month is at least 1%", source: p19_within_99}
+
+extension_claims: [c1, c2, c3, c4, c5]   # rescored on 2009 to the end of the data, same thresholds
+
+compute:
+  n_jobs: 8
+  cache: data/forecasts         # cached forecast paths, one file per asset, model and strategy

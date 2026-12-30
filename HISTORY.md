@@ -18,3 +18,11 @@ Reading the two together turned up four things:
 - The appendix calls the rolling windows "medium" and "long" without saying which is four years and which is eight.
 
 The old notebook moved to notebooks/_october_version.ipynb so its numbers can be compared with the new code. data/ is no longer tracked: Yahoo, FRED and French files are downloaded by the code, and forecasts are cached locally by the run. The tutor notes and LinkedIn draft stay local.
+
+## 2. Pre-registration
+
+Before computing anything new I wrote every setting into config.yaml and committed it on its own: the data and the currency quoting convention, the out-of-sample and crisis windows, the five models and how each forecasts several days ahead, the six estimation strategies, the two baselines, the losses, the Diebold-Mariano test (one-sided, Bartlett kernel, lag set by the horizon and the sample length), the in-sample and simulation settings of Tables 5 and 6, the Section 3.5 translation, a tolerance for each table and 18 of the paper's claims.
+
+Table 2, Table 3, the TARCH panels, Tables 5 and 6, the S&P 500 zero-return fix and the window dating had already been run in October, so the file marks their tolerances as set after seeing results. The October panel losses miss the paper by about 1, so I registered a panel tolerance that I expect to fail rather than loosen it. Everything else was registered blind.
+
+One change from October is registered blind too: exchange rates are now all quoted as the dollar price of one unit of foreign currency. FRED quotes seven of the ten the other way, and for an asymmetric model the sign of a return matters, so mixed quoting would mix up what "bad news" means across the panel.
