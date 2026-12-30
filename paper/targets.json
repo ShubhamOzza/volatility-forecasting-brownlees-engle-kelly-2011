@@ -1,0 +1,290 @@
+{
+ "_about": "Numbers transcribed from the paper and its online appendix, with page and table. Pages are the PDF pages of the working-paper copy (23 pages) and of the appendix (22 pages, ctbrownlees.github.io/docs/volfor-appendix.pdf). Tables in the appendix were read from page images at 120 dpi. Horizon order everywhere: 1d, 1w, 2w, 3w, 1m (1, 5, 10, 15, 22 trading days). Stars: '' none, '*' 10%, '**' 5%, '***' 1%, one-sided Diebold-Mariano test against the GARCH model (appendix Tables 6 and 8) or against the base strategy (appendix Tables 1-5).",
+ "citation": "Brownlees, C., Engle, R. and Kelly, B. (2011). A practical guide to volatility forecasting through calm and storm. Journal of Risk 14(2), 3-22.",
+ "doi": "10.21314/JOR.2012.237",
+ "horizons": ["1d", "1w", "2w", "3w", "1m"],
+ "horizon_days": [1, 5, 10, 15, 22],
+ "models": ["GARCH", "TARCH", "EGARCH", "APARCH", "NGARCH"],
+
+ "table1": {
+  "_source": "paper p.10, Table 1 (asset list) and p.9 Section 3.1",
+  "fx_begin": "1999-01-05",
+  "sectors_begin": "1998-12-23",
+  "countries_begin": "1996-03-19",
+  "fx": ["Australian Dollar", "British Pound", "Canadian Dollar", "EURO", "Indian Rupee", "Hong Kong Dollar", "Japanese Yen", "South Korean Won", "Swiss Franc", "Thai Baht"],
+  "sectors": ["Consumer Discretionary", "Consumer Staples", "Energy", "Financials", "Healthcare", "Industrials", "Materials", "Technology", "Utilities"],
+  "countries": ["Singapore", "Netherlands", "Japan", "Australia", "Belgium", "Canada", "Germany", "Hong Kong", "Italy", "Switzerland", "Sweden", "Spain", "Mexico", "UK", "World", "Emerging Markets", "BRIC"],
+  "n_fx_text": 10,
+  "n_sectors_text": 9,
+  "n_countries_text": 18,
+  "_note": "The text (p.9) says 18 international indices; Table 1 lists 17 names. The appendix winning frequencies (Table 8) come in steps of 1/8, 1/9 and 1/17, which points to 8 currencies, 9 sectors and 17 countries in the panels actually scored."
+ },
+
+ "table2": {
+  "_source": "paper p.12, Table 2: out-of-sample QL loss, S&P 500, base strategy, 2001-2008",
+  "r2": {
+   "GARCH":  [1.460, 1.481, 1.520, 1.574, 1.645],
+   "TARCH":  [1.415, 1.442, 1.478, 1.547, 1.624],
+   "EGARCH": [1.420, 1.458, 1.505, 1.592, 1.684],
+   "APARCH": [1.417, 1.446, 1.485, 1.557, 1.633],
+   "NGARCH": [1.422, 1.459, 1.498, 1.574, 1.659]
+  },
+  "rv": {
+   "GARCH":  [0.273, 0.310, 0.343, 0.373, 0.414],
+   "TARCH":  [0.243, 0.289, 0.328, 0.368, 0.415],
+   "EGARCH": [0.234, 0.282, 0.320, 0.365, 0.413],
+   "APARCH": [0.249, 0.299, 0.340, 0.385, 0.435],
+   "NGARCH": [0.244, 0.296, 0.337, 0.380, 0.432]
+  },
+  "_rv_note": "rv columns use realized variance from NYSE-TAQ mid-quotes, which is not free. Transcribed for context only."
+ },
+
+ "table3": {
+  "_source": "paper p.12, Table 3: TARCH, S&P 500, 2001-2008 and fall 2008 (September-December)",
+  "full_r2": [1.415, 1.442, 1.478, 1.547, 1.624],
+  "fall_r2": [1.461, 1.560, 1.985, 2.311, 2.875],
+  "full_rv": [0.243, 0.289, 0.328, 0.368, 0.415],
+  "fall_rv": [0.304, 0.353, 0.590, 0.672, 1.380]
+ },
+
+ "table4": {
+  "_source": "paper p.17, Table 4: TARCH, QL loss with squared-return proxy, averaged over time and over the assets of each panel",
+  "full": {
+   "fx":        [1.976, 2.038, 2.093, 2.118, 2.138],
+   "sectors":   [2.236, 2.266, 2.313, 2.356, 2.412],
+   "countries": [2.253, 2.289, 2.337, 2.389, 2.464]
+  },
+  "fall": {
+   "fx":        [1.925, 2.081, 2.454, 2.636, 3.244],
+   "sectors":   [2.217, 2.120, 2.523, 2.834, 3.870],
+   "countries": [2.153, 2.054, 2.574, 3.349, 4.250]
+  }
+ },
+
+ "table5": {
+  "_source": "paper p.17, Table 5: in-sample QL loss of TARCH on daily market returns, squared-return proxy. Printed to one decimal.",
+  "_note": "The caption says Student t innovations; the text on p.18 says a Gaussian TARCH. Both are run here.",
+  "full_1926_2008": [1.5, 1.6, 1.7, 1.7, 1.8],
+  "calm_2003_2008aug": [1.4, 1.5, 1.5, 1.5, 1.5],
+  "crisis_2008": [1.4, 1.6, 2.1, 2.8, 4.1]
+ },
+
+ "table6": {
+  "_source": "paper p.23, Table 6: probability (%) of losses at least as large as fall 2008's; p.18-19 Section 4 for the method (overlapping 4-month windows; 5,000 simulations of 82 years from TARCH with Student t innovations)",
+  "historical": [54.5, 38.2, 12.3, 3.6, 1.3],
+  "simulated": [53.8, 35.4, 11.4, 3.9, 2.0],
+  "n_simulations": 5000,
+  "years_simulated": 82
+ },
+
+ "section35": {
+  "_source": "paper p.14-16, Section 3.5",
+  "true_vol": 0.0146,
+  "loss_garch_quoted": 0.247,
+  "loss_tarch_quoted": 0.243,
+  "x_garch_under": 0.0105,
+  "x_garch_over": 0.0222,
+  "x_tarch_under": 0.0107,
+  "x_tarch_over": 0.0217,
+  "vol_error_reduction_low_pct": 4.3,
+  "vol_error_reduction_high_pct": 7.7,
+  "var_error_reduction_low_pct": 4.3,
+  "var_error_reduction_high_pct": 7.7,
+  "bs_error_reduction_low_pct": 4.3,
+  "bs_error_reduction_high_pct": 7.7,
+  "bs_rate": 0.01,
+  "bs_ttm_years": 0.0027397260273972603,
+  "_note": "The text quotes 0.247 for GARCH 'using the rv proxy'; Table 2 prints 0.273 for GARCH, rv, one day. bs_ttm_years is 1/365 (p.16)."
+ },
+
+ "appendix_strategies": {
+  "_source": "appendix p.11-15, Tables 1-5: QL loss, squared-return proxy. 'base' is the loss; the other rows are percentage gains over base (positive = better), with one-sided Diebold-Mariano stars against base.",
+  "_window_note": "The paper (p.5) describes four- and eight-year rolling windows. The appendix tables label them 'medium window' and 'long window', and the appendix text (p.5) speaks of a short and a medium window. Which label is which length is not stated.",
+  "GARCH": {
+   "_page": "appendix p.11, Table 1",
+   "base": [1.460, 1.481, 1.520, 1.574, 1.645],
+   "student_t": [-0.16, -0.10, 0.08, 0.41, 0.83], "student_t_stars": ["", "", "", "", "*"],
+   "medium_window": [-0.71, -1.05, -2.12, -3.07, -4.41], "medium_window_stars": ["", "", "", "", ""],
+   "long_window": [-0.71, -1.06, -1.63, -2.28, -3.12], "long_window_stars": ["", "", "", "", ""],
+   "monthly_update": [-0.02, -0.04, -0.02, -0.03, 0.02], "monthly_update_stars": ["", "", "", "", ""],
+   "daily_update": [0.01, 0.01, 0.04, 0.01, 0.02], "daily_update_stars": ["", "", "*", "", ""]
+  },
+  "TARCH": {
+   "_page": "appendix p.12, Table 2 (labelled TGARCH)",
+   "base": [1.415, 1.442, 1.478, 1.547, 1.624],
+   "student_t": [0.01, 0.02, 0.30, 0.59, 1.21], "student_t_stars": ["", "", "*", "*", "**"],
+   "medium_window": [-0.86, -1.07, -1.79, -3.06, -4.49], "medium_window_stars": ["", "", "", "", ""],
+   "long_window": [-1.06, -1.46, -2.06, -2.65, -3.35], "long_window_stars": ["", "", "", "", ""],
+   "monthly_update": [0.01, -0.01, -0.01, -0.01, 0.03], "monthly_update_stars": ["", "", "", "", ""],
+   "daily_update": [-0.01, -0.01, 0.02, 0.01, 0.01], "daily_update_stars": ["", "", "", "", ""]
+  },
+  "EGARCH": {
+   "_page": "appendix p.13, Table 3",
+   "base": [1.420, 1.458, 1.505, 1.592, 1.684],
+   "student_t": [-0.87, 0.30, 1.45, 2.73, 4.23], "student_t_stars": ["", "", "*", "**", "**"],
+   "medium_window": [-2.31, -3.76, -5.14, -7.64, -10.31], "medium_window_stars": ["", "", "", "", ""],
+   "long_window": [-1.29, -1.75, -1.93, -2.53, -2.88], "long_window_stars": ["", "", "", "", ""],
+   "monthly_update": [-0.22, -0.05, 0.02, -0.01, -0.06], "monthly_update_stars": ["", "", "", "", ""],
+   "daily_update": [-0.17, 0.07, 0.14, 0.22, 0.22], "daily_update_stars": ["", "", "", "", ""]
+  },
+  "APARCH": {
+   "_page": "appendix p.14, Table 4",
+   "base": [1.417, 1.446, 1.485, 1.557, 1.633],
+   "student_t": [0.04, 0.12, 0.49, 0.67, 1.06], "student_t_stars": ["", "", "**", "**", "**"],
+   "medium_window": [-1.07, -0.76, -1.23, -2.25, -3.65], "medium_window_stars": ["", "", "", "", ""],
+   "long_window": [-1.14, -1.61, -2.24, -3.00, -3.84], "long_window_stars": ["", "", "", "", ""],
+   "monthly_update": [-0.03, -0.05, -0.06, -0.07, -0.06], "monthly_update_stars": ["", "", "", "", ""],
+   "daily_update": [0.06, 0.02, 0.07, 0.04, 0.04], "daily_update_stars": ["", "", "", "", ""]
+  },
+  "NGARCH": {
+   "_page": "appendix p.15, Table 5",
+   "base": [1.422, 1.459, 1.498, 1.574, 1.659],
+   "student_t": [-0.02, 0.06, 0.39, 0.71, 1.27], "student_t_stars": ["", "", "**", "**", "**"],
+   "medium_window": [-0.80, -1.21, -1.99, -3.26, -4.65], "medium_window_stars": ["", "", "", "", ""],
+   "long_window": [-0.97, -1.98, -2.72, -3.44, -4.07], "long_window_stars": ["", "", "", "", ""],
+   "monthly_update": [-0.00, -0.02, -0.03, -0.04, -0.02], "monthly_update_stars": ["", "", "", "", ""],
+   "daily_update": [0.02, 0.01, 0.04, 0.02, 0.02], "daily_update_stars": ["", "", "*", "", ""]
+  }
+ },
+
+ "appendix_table6": {
+  "_source": "appendix p.16, Table 6: S&P 500, 2001-2008, five models and 60-day historical variance (HIS). Stars: one-sided Diebold-Mariano test against GARCH.",
+  "_note": "The appendix prints GARCH 1d QL as 1.462; the paper's Table 2 and appendix Table 1 print 1.460.",
+  "ql_r2": {
+   "GARCH":  [1.462, 1.481, 1.520, 1.574, 1.645],
+   "TARCH":  [1.415, 1.442, 1.478, 1.547, 1.624],
+   "EGARCH": [1.420, 1.458, 1.505, 1.592, 1.684],
+   "APARCH": [1.417, 1.446, 1.485, 1.557, 1.633],
+   "NGARCH": [1.422, 1.459, 1.498, 1.574, 1.659],
+   "HIS":    [1.518, 1.541, 1.577, 1.626, 1.692]
+  },
+  "ql_r2_stars": {
+   "TARCH":  ["***", "***", "***", "***", ""],
+   "EGARCH": ["***", "***", "", "", ""],
+   "APARCH": ["***", "***", "***", "*", ""],
+   "NGARCH": ["***", "***", "*", "***", ""]
+  },
+  "mse_r2": {
+   "GARCH":  [27.533, 30.050, 31.980, 33.828, 36.347],
+   "TARCH":  [25.583, 28.874, 31.151, 33.197, 36.043],
+   "EGARCH": [26.746, 31.328, 33.984, 35.912, 37.828],
+   "APARCH": [25.678, 29.421, 32.098, 33.949, 36.408],
+   "NGARCH": [27.060, 30.027, 32.054, 33.948, 36.171],
+   "HIS":    [29.862, 32.817, 34.189, 35.646, 37.649]
+  },
+  "mse_r2_stars": {
+   "TARCH":  ["**", "*", "", "", "*"],
+   "EGARCH": ["", "", "", "", ""],
+   "APARCH": ["**", "**", "", "", ""],
+   "NGARCH": ["***", "", "", "", ""]
+  },
+  "ql_rv": {
+   "GARCH":  [0.273, 0.310, 0.343, 0.373, 0.414],
+   "TARCH":  [0.243, 0.289, 0.328, 0.368, 0.415],
+   "EGARCH": [0.234, 0.282, 0.320, 0.365, 0.413],
+   "APARCH": [0.249, 0.299, 0.340, 0.385, 0.435],
+   "NGARCH": [0.244, 0.296, 0.337, 0.380, 0.432],
+   "HIS":    [0.314, 0.337, 0.360, 0.385, 0.420]
+  }
+ },
+
+ "appendix_table7": {
+  "_source": "appendix p.17, Table 7: S&P 500, fall 2008 (September-December), five models and HIS",
+  "ql_r2": {
+   "GARCH":  [1.664, 1.788, 2.304, 2.593, 3.324],
+   "TARCH":  [1.461, 1.560, 1.985, 2.311, 2.875],
+   "EGARCH": [1.701, 1.992, 2.809, 3.453, 4.386],
+   "APARCH": [1.565, 1.695, 2.233, 2.631, 3.306],
+   "NGARCH": [1.653, 1.815, 2.376, 2.781, 3.561],
+   "HIS":    [2.267, 2.522, 3.091, 3.426, 4.001]
+  },
+  "mse_r2": {
+   "GARCH":  [704.130, 786.109, 839.163, 869.790, 823.869],
+   "TARCH":  [653.564, 758.170, 821.906, 856.299, 816.990],
+   "EGARCH": [692.028, 836.393, 911.788, 942.909, 874.657],
+   "APARCH": [658.838, 776.873, 852.660, 880.727, 830.446],
+   "NGARCH": [696.678, 792.012, 848.020, 878.589, 821.554],
+   "HIS":    [771.160, 869.098, 907.807, 928.700, 867.009]
+  }
+ },
+
+ "appendix_table8": {
+  "_source": "appendix p.18, Table 8: QL loss, squared-return proxy, 2001-2008, averaged over the assets of each panel, with winning frequency (% of assets for which the model has the lowest loss) and one-sided Diebold-Mariano stars against GARCH",
+  "fx": {
+   "GARCH":  [1.970, 2.038, 2.096, 2.120, 2.139],
+   "TARCH":  [1.976, 2.038, 2.093, 2.118, 2.138],
+   "EGARCH": [1.991, 2.073, 2.133, 2.171, 2.226],
+   "APARCH": [1.987, 2.050, 2.099, 2.117, 2.130],
+   "NGARCH": [1.971, 2.046, 2.097, 2.120, 2.140]
+  },
+  "fx_win": {"GARCH": [37, 25, 13, 25, 25], "TARCH": [38, 50, 37, 13, 25], "EGARCH": [0, 0, 0, 0, 0], "APARCH": [25, 25, 25, 37, 50], "NGARCH": [0, 0, 25, 25, 0]},
+  "fx_stars": {"TARCH": ["", "", "", "", ""], "EGARCH": ["", "", "", "", ""], "APARCH": ["", "", "", "", ""], "NGARCH": ["", "", "", "", ""]},
+  "sectors": {
+   "GARCH":  [2.259, 2.290, 2.340, 2.380, 2.434],
+   "TARCH":  [2.236, 2.266, 2.313, 2.356, 2.412],
+   "EGARCH": [2.270, 2.303, 2.349, 2.392, 2.447],
+   "APARCH": [2.235, 2.268, 2.314, 2.359, 2.414],
+   "NGARCH": [2.238, 2.277, 2.323, 2.369, 2.426]
+  },
+  "sectors_win": {"GARCH": [0, 0, 0, 0, 0], "TARCH": [44, 56, 67, 78, 56], "EGARCH": [0, 0, 0, 0, 11], "APARCH": [56, 44, 33, 22, 33], "NGARCH": [0, 0, 0, 0, 0]},
+  "sectors_stars": {"TARCH": ["***", "***", "***", "***", "***"], "EGARCH": ["", "", "", "", ""], "APARCH": ["***", "***", "***", "***", "***"], "NGARCH": ["***", "***", "***", "***", "*"]},
+  "countries": {
+   "GARCH":  [2.272, 2.303, 2.351, 2.400, 2.478],
+   "TARCH":  [2.253, 2.289, 2.337, 2.389, 2.464],
+   "EGARCH": [2.262, 2.300, 2.352, 2.406, 2.475],
+   "APARCH": [2.259, 2.295, 2.344, 2.396, 2.467],
+   "NGARCH": [2.255, 2.293, 2.342, 2.394, 2.469]
+  },
+  "countries_win": {"GARCH": [6, 6, 6, 12, 6], "TARCH": [59, 82, 65, 53, 24], "EGARCH": [6, 0, 0, 0, 24], "APARCH": [6, 6, 18, 24, 29], "NGARCH": [23, 6, 12, 12, 18]},
+  "countries_stars": {"TARCH": ["***", "***", "***", "**", "**"], "EGARCH": ["", "", "", "", ""], "APARCH": ["***", "*", "", "", ""], "NGARCH": ["***", "**", "*", "", ""]}
+ },
+
+ "appendix_table10": {
+  "_source": "appendix p.20, Table 10: QL loss in fall 2008 averaged over the assets of each panel. The third block is printed with the heading 'Equity Sectors' a second time; by order and by Table 4 it is the international panel.",
+  "fx": {
+   "GARCH":  [1.950, 2.102, 2.459, 2.638, 3.250],
+   "TARCH":  [1.925, 2.081, 2.454, 2.636, 3.244],
+   "EGARCH": [2.050, 2.314, 2.898, 3.309, 4.410],
+   "APARCH": [1.928, 2.100, 2.489, 2.690, 3.366],
+   "NGARCH": [1.937, 2.097, 2.456, 2.648, 3.264]
+  },
+  "sectors": {
+   "GARCH":  [2.346, 2.305, 2.723, 3.056, 4.057],
+   "TARCH":  [2.217, 2.120, 2.523, 2.834, 3.870],
+   "EGARCH": [2.314, 2.264, 2.710, 3.036, 4.007],
+   "APARCH": [2.239, 2.158, 2.579, 2.908, 3.934],
+   "NGARCH": [2.310, 2.258, 2.705, 3.057, 4.085]
+  },
+  "countries": {
+   "GARCH":  [2.234, 2.146, 2.749, 3.409, 4.447],
+   "TARCH":  [2.153, 2.054, 2.574, 3.349, 4.250],
+   "EGARCH": [2.259, 2.321, 3.094, 4.020, 4.997],
+   "APARCH": [2.166, 2.105, 2.652, 3.405, 4.280],
+   "NGARCH": [2.179, 2.098, 2.659, 3.407, 4.372]
+  }
+ },
+
+ "appendix_figure1": {
+  "_source": "appendix p.22, Figure 1: weekly TARCH estimates, base strategy, 2001-2008. Ranges read by eye from the plotted axes, so they are approximate.",
+  "omega_range": [0.0088, 0.0116],
+  "alpha_start": 0.0122,
+  "alpha_end": 0.0018,
+  "gamma_range": [0.091, 0.113],
+  "beta_range": [0.925, 0.937]
+ },
+
+ "claims": {
+  "_source": "statements in the paper text, scored in config.yaml",
+  "p13_asymmetric_better_short": "For the full sample, asymmetric specifications provide lower out-of-sample losses, especially over one day and one week (p.13)",
+  "p13_insignificant_1m": "At the one-month horizon, the difference between asymmetric and symmetric GARCH becomes insignificant (p.13)",
+  "p13_fall_short_modest_long_double": "One-step ahead losses during fall 2008 are modestly higher, while at one month QL losses are twice as large based on the squared return proxy (p.13)",
+  "p14_tarch_dominant_equities": "Strong evidence of volatility asymmetries in international and sectoral equity indices with TARCH as the universally dominant specification (p.14)",
+  "p14_garch_fine_fx": "The base GARCH model is a good descriptor of exchange rate volatility over the full sample (p.14)",
+  "p14_panels_fall": "For all asset classes, one-day ahead losses are virtually unchanged from those during the full sample, while one month QL losses are magnified by a factor of nearly two (p.14)",
+  "p20_longest_window": "Models perform best using the longest available data series (p.20)",
+  "p11_no_large_gains": "There are no systematic large gains to be had by modifying the base procedure along the alternatives considered (p.11)",
+  "p20_student_t": "We find no evidence that the Student t likelihood improves forecasting ability (p.20); appendix p.4: at longer horizons significantly positive improvements are possible",
+  "p19_crisis_typical_1d": "In terms of one-step ahead forecasts, the crisis sample was a typical season in a GARCH world (p.19)",
+  "p19_within_99": "One-month forecast losses were aggravated during the crisis, but do not fall outside a 99% confidence interval (p.19)"
+ }
+}
